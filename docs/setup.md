@@ -57,8 +57,11 @@ At 960 × 544, 14B weights plus caches total about 79 GB with six references and
 for activations and VAE buffers. The 1.3B model uses about 3.4 GB
 for BF16 transformer weights and roughly 4.5 times less cache memory.
 For Wan KV-cache inference, `--recompute_neighbor_kv` drops the per-reference-view
-cache: each transformer call recomputes the reference K/V instead. Outputs are
-unchanged; the extra compute grows with reference count and denoising calls.
+cache: each transformer call re-embeds the reference views and recomputes their
+K/V instead. Outputs are unchanged. With the 14B model and 12 reference views at
+1024 × 576, denoising measured 16-21% slower on one GPU and about 78% slower
+with `--context_parallel_size 7`. The 1.3B model's reference cache is small, so
+the option saves little there.
 
 The Cosmos3-Nano model has 15.8B transformer parameters: approximately
 31.6 GB of BF16 weights and a 63.2 GB FP32 checkpoint file. Those figures exclude

@@ -177,7 +177,8 @@ def add_inference_args(parser: argparse.ArgumentParser) -> None:
         help=(
             "Wan --inference_pipeline=kv_cache only: recompute the reference-view cross-attention K/V on every "
             "transformer call instead of caching them for the whole clip. Same outputs; saves the per-reference-view "
-            "cache memory (see docs/setup.md) at the cost of two extra projections per block per call."
+            "cache memory (see docs/setup.md) at the cost of re-embedding the reference views and recomputing their "
+            "K/V on every call (roughly 15-20%% slower denoising on one GPU, more under context parallelism)."
         ),
     )
     parser.add_argument(
